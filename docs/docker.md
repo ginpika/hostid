@@ -99,7 +99,7 @@ For source builds, update the checkout to the desired revision and use `docker c
 
 To select a published revision, put `IMAGE_TAG=sha-<full-commit-sha>` in the Compose `.env`, using a successful publication's commit SHA. For immutable deployment, use a published `ghcr.io/ginpika/hostid@sha256:...` reference in Compose.
 
-`latest` and the default-branch tag follow the default branch. `v*` tags publish version tags; valid semantic versions also publish version and major/minor aliases. Tagging an older release does not move `latest`. Avoid candidate `build-...` tags: publication has not completed for those tags.
+`latest` and the default-branch tag follow the default branch. `v*` tags publish version tags; valid semantic versions also publish version and major/minor aliases. Tagging an older release does not move `latest`.
 
 <a id="legacy-configuration"></a>
 
@@ -148,7 +148,7 @@ The generated password appears once in the terminal and is not written to a log.
 
 The [Docker workflow](../.github/workflows/docker-build.yml) first checks workflows, shell scripts, Compose, types and tests. It builds `ghcr.io/ginpika/hostid` for AMD64 and ARM64, then tests migrations, HTTP/API/SMTP, SPA routes, caching, missing-resource/API responses, runtime configuration and restart persistence. PRs stop here without registry login or publication.
 
-Other workflow events push run-specific candidates. After both architectures pass, a serialized publication job assembles `sha-<commit>` from both architecture manifests, then updates release aliases. Stale branch builds cannot move the branch tag or `latest`. Candidate retention can be managed separately.
+Other workflow events push each architecture by digest with retries (without creating temporary `build-...` tags). After both architectures pass, a serialized publication job assembles `sha-<commit>` from both architecture digests, then updates release aliases. Stale branch builds cannot move the branch tag or `latest`.
 
 Run the same container checks locally with a POSIX shell and Docker:
 

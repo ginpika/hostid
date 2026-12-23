@@ -99,7 +99,7 @@ docker compose up -d --wait
 
 在 Compose `.env` 中设置 `IMAGE_TAG=sha-<完整提交 SHA>`，使用成功发布的提交 SHA 即可固定版本。需要严格不可变的部署时，在 Compose 中使用发布的 `ghcr.io/ginpika/hostid@sha256:...` 摘要。
 
-`latest` 和默认分支标签跟随默认分支；`v*` 标签发布版本标签，合法语义版本还发布版本号与主次版本别名。给旧版本打标签不会移动 `latest`。不要部署 `build-...` 候选标签，其完整发布尚未完成。
+`latest` 和默认分支标签跟随默认分支；`v*` 标签发布版本标签，合法语义版本还发布版本号与主次版本别名。给旧版本打标签不会移动 `latest`。
 
 <a id="legacy-configuration"></a>
 
@@ -148,7 +148,7 @@ docker compose exec hostid node reset-admin.cjs your_username
 
 [Docker 工作流](../../.github/workflows/docker-build.yml) 先检查工作流、shell、Compose、类型和测试，再为 AMD64、ARM64 构建 `ghcr.io/ginpika/hostid`，验证迁移、HTTP/API/SMTP、SPA、缓存、缺失资源/API 响应、运行时配置以及重启后的持久化。PR 到此结束，不登录或推送镜像仓库。
 
-其他工作流事件推送带运行编号的候选镜像。两种架构通过后，串行发布任务先聚合双架构清单生成 `sha-<commit>`，再更新发布别名；落后分支的构建不能更新分支标签或 `latest`。候选镜像可单独配置保留策略。
+其他工作流事件在重试保护下按摘要（by digest）推送各架构镜像，不再生成临时的 `build-...` 候选标签。两种架构通过后，串行发布任务按双架构摘要聚合生成 `sha-<commit>`，再更新发布别名；落后分支的构建不能更新分支标签或 `latest`。
 
 本地使用 POSIX shell 和 Docker 运行同一套容器检查：
 
