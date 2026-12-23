@@ -815,6 +815,8 @@ button:disabled { cursor: not-allowed; }
 .is-resizing { user-select: none; cursor: col-resize; }
 .is-resizing iframe { pointer-events: none; }
 .mail-workspace--list .mail-list-panel { width: 100%; }
+.mail-workspace--list .mail-list-controls { justify-content: flex-start; gap: 10px; }
+.mail-workspace--list .mail-select-toggle { padding: 6px; }
 .mail-empty { display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 45px 20px; min-height: 280px; }
 .mail-empty-icon { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin-bottom: 20px; border: 1px solid var(--color-border-primary); border-radius: 20px; background: var(--color-bg-primary); color: var(--color-accent-primary); }
 .mail-empty h3 { font-size: 14px; font-weight: 600; color: var(--color-text-secondary); }

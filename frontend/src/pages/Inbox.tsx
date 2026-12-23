@@ -268,6 +268,7 @@ export default function InboxPage() {
   const end = Math.min(pagination.page * pagination.limit, pagination.total)
   const loadingSearch = search.trim() !== query
   const widthBounds = getMailListWidthBounds(workspaceWidth, classic)
+  const selectToggleLabel = isSelectMode ? t('cancel') : layoutMode === 'list' ? t('checkSelect') : t('select')
   const toggleSelect = () => {
     setIsSelectMode(!isSelectMode)
     setSelectedIds(new Set())
@@ -296,7 +297,7 @@ export default function InboxPage() {
               {classic && <>
                 <button className="mail-icon-button" title={t('importMail')} aria-label={t('importMail')} disabled={importLoading} onClick={() => fileInputRef.current?.click()}>{importLoading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}</button>
                 <button className="mail-icon-button classic-toolbar-refresh" title={t('refresh')} aria-label={t('refresh')} disabled={loading || busy} onClick={() => setRevision(value => value + 1)}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} /></button>
-                <button className={`mail-select-toggle ${isSelectMode ? 'is-active' : ''}`} disabled={busy || (!isSelectMode && (loading || loadingSearch || !emails.length))} aria-pressed={isSelectMode} aria-label={isSelectMode ? t('cancel') : t('select')} title={isSelectMode ? t('cancel') : t('select')} onClick={toggleSelect}><CheckSquare size={15} /><span>{isSelectMode ? t('cancel') : t('select')}</span></button>
+                <button className={`mail-select-toggle ${isSelectMode ? 'is-active' : ''}`} disabled={busy || (!isSelectMode && (loading || loadingSearch || !emails.length))} aria-pressed={isSelectMode} aria-label={selectToggleLabel} title={selectToggleLabel} onClick={toggleSelect}><CheckSquare size={15} /><span>{selectToggleLabel}</span></button>
               </>}
               <button className="mail-icon-button" disabled={loading || busy || pagination.page <= 1} title={t('previous')} aria-label={t('previous')} onClick={() => { setPage(pagination.page - 1); setSelectedIds(new Set()) }}><ChevronLeft size={16} /></button>
               <button className="mail-icon-button" disabled={loading || busy || pagination.page >= pagination.totalPages} title={t('next')} aria-label={t('next')} onClick={() => { setPage(pagination.page + 1); setSelectedIds(new Set()) }}><ChevronRight size={16} /></button>
@@ -332,7 +333,7 @@ export default function InboxPage() {
               <button aria-pressed={!unreadOnly} className={!unreadOnly ? 'is-active' : ''} disabled={busy} onClick={() => { setPage(1); setUnreadOnly(false) }}>{zh ? '全部' : 'All mail'}</button>
               <button aria-pressed={unreadOnly} className={unreadOnly ? 'is-active' : ''} disabled={busy} onClick={() => { setPage(1); setUnreadOnly(true) }}>{zh ? '未读' : 'Unread'}</button>
             </div>
-            <button className={`mail-select-toggle ${isSelectMode ? 'is-active' : ''}`} disabled={busy || (!isSelectMode && (loading || loadingSearch || !emails.length))} aria-pressed={isSelectMode} aria-label={isSelectMode ? t('cancel') : t('select')} title={isSelectMode ? t('cancel') : t('select')} onClick={toggleSelect}><CheckSquare size={15} />{isSelectMode ? t('cancel') : t('select')}</button>
+            <button className={`mail-select-toggle ${isSelectMode ? 'is-active' : ''}`} disabled={busy || (!isSelectMode && (loading || loadingSearch || !emails.length))} aria-pressed={isSelectMode} aria-label={selectToggleLabel} title={selectToggleLabel} onClick={toggleSelect}><CheckSquare size={15} />{selectToggleLabel}</button>
           </div>
           </div>
           {isSelectMode && <div className="mail-batch-toolbar">

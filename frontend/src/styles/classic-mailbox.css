@@ -26,6 +26,9 @@
 .design-classic .mail-search kbd { display: none; }
 .design-classic .mail-list-controls { flex-shrink: 0; padding: 0; border: 0; }
 .design-classic .mail-list-controls > .mail-select-toggle { display: none; }
+.design-classic .mail-workspace--list .mail-list-footer .mail-select-toggle { display: none; }
+.design-classic .mail-workspace--list .mail-list-controls { gap: 8px; }
+.design-classic .mail-workspace--list .mail-list-controls > .mail-select-toggle { display: flex; padding: 5px 6px; font-size: 12px; white-space: nowrap; }
 .design-classic .mail-filter-tabs { padding: 0; gap: 0; border-radius: 4px; background: var(--color-bg-tertiary); }
 .design-classic .mail-filter-tabs button { gap: 4px; padding: 6px 7px; border-radius: 4px; font-size: 12px; white-space: nowrap; }
 .design-classic .mail-filter-tabs button.is-active { color: var(--color-accent-primary); box-shadow: none; background: var(--color-accent-muted); }
@@ -77,6 +80,7 @@
   .design-classic .mail-search-wrap { flex-basis: 100%; }
   .design-classic .mail-list-controls { width: 100%; }
   .design-classic .mail-filter-tabs { width: 100%; }
+  .design-classic .mail-workspace--list .mail-filter-tabs { flex: 1; width: auto; }
   .design-classic .mail-filter-tabs button { flex: 1; justify-content: center; }
 }
 @container (max-width: 340px) {
