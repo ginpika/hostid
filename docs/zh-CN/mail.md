@@ -64,13 +64,11 @@ nc -vz mail.example.com 25
 
 ## 排查投递问题
 
-全量单容器部署：
+查看容器日志：
 
 ```sh
-docker compose -f docker-compose.full.yaml logs --tail=100 hostid-full
+docker compose logs --tail=100 hostid
 ```
-
-前后端分离部署使用 `docker compose logs --tail=100 backend`。
 
 | 现象 | 优先检查 |
 | --- | --- |

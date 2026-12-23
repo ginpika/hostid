@@ -1,4 +1,3 @@
-# The frontend build context is the repository root.
 **/node_modules
 **/dist
 **/.env
@@ -10,10 +9,12 @@
 **/*.db
 **/*.db-*
 **/*.db.*
+**/data
 **/uploads
 **/logs
 **/avatars
 **/target
+**/.DS_Store
 .git
 .github
 .agents
@@ -22,7 +23,8 @@
 .idea
 .vscode
 desktop
-backend
 docs
-tests
+design
+email-sample
 scripts
+**/tests

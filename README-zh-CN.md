@@ -69,13 +69,13 @@ HostID 不依赖官方账号中心。每个实例部署在自己的域名下，�
 
 ## 快速开始
 
-准备好 **Docker 和 Compose 2.24+**。全量单镜像包含前端、API 和 SMTP 服务，支持 **AMD64 / ARM64**。
+准备好 **Docker 和 Compose 2.24+**。统一镜像 `ghcr.io/ginpika/hostid` 包含前端、API 和 SMTP 服务，支持 **AMD64 / ARM64**。
 
 ```sh
 mkdir hostid
 cd hostid
-curl -fsSL https://raw.githubusercontent.com/ginpika/hostid/refs/heads/main/docs/docker-compose.full.yaml -o docker-compose.full.yaml
-docker compose -f docker-compose.full.yaml up -d --wait
+curl -fsSL https://raw.githubusercontent.com/ginpika/hostid/refs/heads/main/docs/docker-compose.yaml -o docker-compose.yaml
+docker compose up -d --wait
 ```
 
 打开 **[http://localhost:3000](http://localhost:3000)**；远程部署时，把 `localhost` 换成服务器地址。首次访问会进入 `/setup`：
@@ -88,7 +88,7 @@ docker compose -f docker-compose.full.yaml up -d --wait
 
 默认宿主机端口为 **HTTP `3000`**、**入站 SMTP `25`**。需要修改时，在 Compose 同目录的 `.env` 中设置 `FRONTEND_PORT` 或 `SMTP_PORT`。公开部署时，为 HTTP 配置 HTTPS 反向代理，并在初始化时填写对应的公网地址。
 
-想把前后端分开部署，或从源码构建？参阅 [Docker 部署文档](./docs/zh-CN/docker.md) 和 [双容器 Compose](./docs/docker-compose.yaml)。
+需要从源码构建、调整端口，或从旧版 Compose 迁移？参阅 [Docker 部署文档](./docs/zh-CN/docker.md)。
 
 ### DNS 与收信
 
@@ -131,7 +131,7 @@ if (!session.authenticated) {
 
 生产环境应使用 HTTPS 和安全 Cookie。上面的会话检查用于浏览器跳转；应用后端仍需验证身份，才能返回受保护的数据。
 
-OAuth 客户端可在管理后台创建应用并登记回调地址。全量单镜像通过 `/.well-known/oauth-authorization-server` 提供授权服务器元数据；前后端分离部署时，需要将该路径转发到后端。当前实现 OAuth 2.0，不签发 OpenID Connect ID Token。
+OAuth 客户端可在管理后台创建应用并登记回调地址。HostID 通过 `/.well-known/oauth-authorization-server` 提供授权服务器元数据。当前实现 OAuth 2.0，不签发 OpenID Connect ID Token。
 
 客户端应用从 [OAuth 2.0 指南](./docs/zh-CN/oauth.md)开始，同一主域下的可信服务可使用[共享会话 SSO](./docs/zh-CN/sso.md)。服务端 SSO 示例：[Node.js](./docs/zh-CN/sso-integration-nodejs.md) · [Go](./docs/zh-CN/sso-integration-go.md) · [Java](./docs/zh-CN/sso-integration-java.md) · [Rust](./docs/zh-CN/sso-integration-rust.md)。
 
@@ -142,8 +142,8 @@ OAuth 客户端可在管理后台创建应用并登记回调地址。全量单�
 升级前先备份，然后在部署目录执行：
 
 ```sh
-docker compose -f docker-compose.full.yaml pull
-docker compose -f docker-compose.full.yaml up -d --wait
+docker compose pull
+docker compose up -d --wait
 ```
 
 保留原有 Compose 项目名和卷名。**不要用 `docker compose down -v` 升级**，它会删除数据卷。需要固定到已发布的提交版本时，在 Compose `.env` 中设置 `IMAGE_TAG=sha-<完整提交 SHA>`。
@@ -154,7 +154,7 @@ docker compose -f docker-compose.full.yaml up -d --wait
 将 `your_username` 替换为管理员用户名：
 
 ```sh
-docker compose -f docker-compose.full.yaml exec hostid-full node reset-admin.cjs your_username
+docker compose exec hostid node reset-admin.cjs your_username
 ```
 
 新密码只在终端输出一次。

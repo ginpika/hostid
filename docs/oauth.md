@@ -34,7 +34,7 @@ For an instance at `https://mail.example.com`:
 | Account information | `GET` or `POST https://mail.example.com/api/oauth2/userinfo` |
 | Authorization-server metadata | `GET https://mail.example.com/.well-known/oauth-authorization-server` |
 
-Set `siteUrl` to the public HTTPS origin in system settings. The full image serves the metadata route directly. The supplied split-image frontend Nginx configuration does not proxy `/.well-known/oauth-authorization-server`; it falls back to the SPA. Use the explicit endpoints above, or add an exact proxy route to the backend if your client needs RFC 8414 metadata. Verify that metadata returns JSON, not HTML. This is OAuth authorization-server metadata, not OIDC discovery.
+Set `siteUrl` to the public HTTPS origin in system settings. HostID serves the RFC 8414 authorization-server metadata route directly at `/.well-known/oauth-authorization-server` (returning JSON, not HTML). This is OAuth authorization-server metadata, not OIDC discovery.
 
 ## Authorization code with PKCE
 

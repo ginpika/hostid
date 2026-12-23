@@ -35,7 +35,7 @@ Vite 开发环境另有从 `frontend/.env` 生成 `/config.js` 的中间件，�
 
 ## 基础设施覆盖项
 
-Compose 已提供 Docker 默认值。全量单容器可使用可选的 `hostid.env`，预构建双容器方案使用 `backend.env`，源码 Compose 使用可选的 `backend/.env`。
+Compose 已提供 Docker 默认值。预构建镜像部署可使用可选的 `hostid.env`，源码 Compose 使用可选的 `backend/.env`。
 
 | 变量 | 用途 |
 | --- | --- |
@@ -44,9 +44,9 @@ Compose 已提供 Docker 默认值。全量单容器可使用可选的 `hostid.e
 | `JWT_SECRET` | 可选签名密钥覆盖，至少 32 字符 |
 | `DATA_ENCRYPTION_KEY` | 可选数据加密密钥覆盖，至少 32 字符 |
 | `PORT` / `SMTP_PORT` | 应用监听端口，随附 Compose 会显式设置内部值 |
-| `HOSTID_WEB_ROOT` | 由全量后端提供静态服务的前端构建目录 |
+| `HOSTID_WEB_ROOT` | 由后端提供静态服务的前端构建目录 |
 
-宿主机端口映射和镜像选择属于 **Compose 变量**，从 shell 或部署目录 `.env` 读取：`FRONTEND_PORT`、`BACKEND_PORT`、`BACKEND_BIND_ADDRESS`、`SMTP_PORT`、`IMAGE_TAG`。应用的 `env_file` 不会参与 Compose 端口插值，见[端口配置](./docker.md#ports)。
+宿主机端口映射和镜像选择属于 **Compose 变量**，从 shell 或部署目录 `.env` 读取：`FRONTEND_PORT`、`SMTP_PORT`、`IMAGE_TAG`。应用的 `env_file` 不会参与 Compose 端口插值，见[端口配置](./docker.md#ports)。
 
 本地开发需显式设置 `DATABASE_URL`，示例文件中该变量默认被注释。可选覆盖项见 [`backend/.env.example`](../../backend/.env.example)。修改密钥覆盖值前需考虑已有密文和会话，备份时保存实际使用的覆盖值。
 

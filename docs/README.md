@@ -17,7 +17,7 @@ Start with the task you want to finish. Every guide has a matching language link
 
 | Guide | What it covers |
 | --- | --- |
-| [Docker deployment](./docker.md) | All-in-one or separate containers, ports, HTTPS, health checks, updates, backups, recovery and image publishing |
+| [Docker deployment](./docker.md) | Single-container deployment, ports, HTTPS, health checks, updates, backups, recovery and image publishing |
 | [Instance configuration](./configuration.md) | First run, current admin pages, settings storage, optional environment overrides and legacy configuration |
 | [Mail and DNS](./mail.md) | Inbound SMTP, recipient accounts, MX records, relays, sender authentication, diagnostics and protocol limits |
 

@@ -39,7 +39,7 @@ The HTML iframe enables `allow-same-origin`, `allow-popups`, and `allow-popups-t
 - Relative resource URLs lack the sender website's original base context. Their resolution is not guaranteed.
 - Sender layout and colors are preserved; HTML messages are not automatically recolored for dark mode.
 - Remote images may be fetched by the browser. The renderer does not provide an image proxy or a remote-image approval control.
-- Browser policy, deployed response headers, network availability, and the sender's CSS can still affect output. See [security.ts](../backend/src/middleware/security.ts) for the API/full-image response policy; separately served frontends also have their own server configuration.
+- Browser policy, deployed response headers, network availability, and the sender's CSS can still affect output. See [security.ts](../backend/src/middleware/security.ts) for the server response policy; a deployment's reverse proxy may also add response headers.
 
 ### EML is not a complete backup format here
 

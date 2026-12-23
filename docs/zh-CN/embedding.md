@@ -71,7 +71,7 @@ Slime 等客户端可以注入监听器，再通过自身的 IPC 或导航拦截
 
 HostID 自身不会为这个协议调用原生 API、发起哨兵导航或使用 `postMessage`，也没有 `/__minis_mail_appearance` 端点。本仓库不包含 Slime 客户端实现，因此不能在此验证其当前拦截行为或特定版本的支持情况。
 
-此外，这个外观钩子不会改变 iframe 策略。API/全量镜像服务器通过 [security.ts](../../backend/src/middleware/security.ts) 设置 `frame-ancestors 'self'`；分离部署的前端可能有额外响应头。规划嵌入集成时，应检查实际提供页面的服务器配置。
+此外，这个外观钩子不会改变 iframe 策略。HostID 服务端通过 [security.ts](../../backend/src/middleware/security.ts) 设置 `frame-ancestors 'self'`，入口反向代理也可能附加额外响应头。规划嵌入集成时，应检查实际提供页面的服务器配置。
 
 ## 验证
 

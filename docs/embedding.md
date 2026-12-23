@@ -71,7 +71,7 @@ A client such as Slime may inject the listener and forward the color through its
 
 HostID itself does not call a native API, emit sentinel navigation, or use `postMessage` for this contract. There is no HostID `/__minis_mail_appearance` endpoint. The Slime client implementation is not present in this repository, so its current interception behavior or support in particular releases cannot be verified here.
 
-Likewise, this appearance hook does not change iframe policy. The API/full-image server sets `frame-ancestors 'self'` through [security.ts](../backend/src/middleware/security.ts); separately served frontends may have additional response headers. Check the actual serving configuration when planning an embedding integration.
+Likewise, this appearance hook does not change iframe policy. The HostID server sets `frame-ancestors 'self'` through [security.ts](../backend/src/middleware/security.ts), and a reverse proxy may add additional response headers. Check the actual serving configuration when planning an embedding integration.
 
 ## Verification
 

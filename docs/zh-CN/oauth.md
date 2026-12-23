@@ -34,7 +34,7 @@ HostID 实现授权码、刷新令牌、S256 PKCE 和 Bearer 保护的 userinfo 
 | 账户资料 | `GET` 或 `POST https://mail.example.com/api/oauth2/userinfo` |
 | 授权服务器元数据 | `GET https://mail.example.com/.well-known/oauth-authorization-server` |
 
-在系统设置中将 `siteUrl` 设为对外 HTTPS 地址。全量单镜像直接提供元数据路由；随附的分离镜像前端 Nginx 配置没有代理 `/.well-known/oauth-authorization-server`，会返回 SPA 页面。可直接填写上述端点；客户端需要 RFC 8414 元数据时，在反向代理增加精确路由，将该地址代理至后端。确认响应为 JSON，而非 HTML。这里提供的是 OAuth 授权服务器元数据，不是 OIDC discovery。
+在系统设置中将 `siteUrl` 设为对外 HTTPS 地址。HostID 直接在 `/.well-known/oauth-authorization-server` 提供 RFC 8414 授权服务器元数据（返回 JSON，而非 HTML）。这里提供的是 OAuth 授权服务器元数据，不是 OIDC discovery。
 
 ## 授权码与 PKCE
 

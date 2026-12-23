@@ -60,7 +60,7 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok' })
 })
 
-// 前端运行时配置（Turnstile site key 与站点品牌来自系统设置）；分离部署时由 nginx 反代到这里
+// 前端运行时配置（Turnstile site key 与站点品牌来自系统设置）
 serveConfigScript(app, () => getSettings().turnstileSiteKey, getSiteBranding)
 
 if (process.env.HOSTID_WEB_ROOT) {

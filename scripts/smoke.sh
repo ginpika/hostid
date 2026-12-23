@@ -3,9 +3,9 @@
 set -eu
 
 script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-image=${1:-hostid-full:smoke}
+image=${1:-hostid:smoke}
 platform=${2:-linux/amd64}
-name="hostid-smoke-full-$(date +%s)-$$"
+name="hostid-smoke-$(date +%s)-$$"
 empty="$name-empty"
 
 cleanup() {
@@ -55,12 +55,12 @@ docker run -d --platform "$platform" --name "$name" --init \
   -e CF_TURNSTILE_SITE_KEY=1x00000000000000000000AA \
   "$image" >/dev/null
 wait_healthy "$name"
-with_timeout docker exec -i -e SMOKE_BASE_URL=http://127.0.0.1:3000 -e SMOKE_FULL=true \
+with_timeout docker exec -i -e SMOKE_BASE_URL=http://127.0.0.1:3000 \
   -e SMOKE_RESTART=false "$name" node --input-type=module < "$script_dir/smoke-checks.mjs"
 
 docker restart "$name" >/dev/null
 wait_healthy "$name"
-with_timeout docker exec -i -e SMOKE_BASE_URL=http://127.0.0.1:3000 -e SMOKE_FULL=true \
+with_timeout docker exec -i -e SMOKE_BASE_URL=http://127.0.0.1:3000 \
   -e SMOKE_RESTART=true "$name" node --input-type=module < "$script_dir/smoke-checks.mjs"
 
 # An independent instance verifies the default runtime configuration.
@@ -84,4 +84,4 @@ assert.equal(config.CF_TURNSTILE_SITE_KEY, '');
 assert.equal(config.SITE_NAME, 'HostID');
 assert.equal(config.SITE_SLOGAN, 'Ginpika`s Meil Service');
 NODE
-echo "Full image checks passed for $platform."
+echo "Container checks passed for $platform."

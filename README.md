@@ -69,13 +69,13 @@ Inbound mail is handled by the built-in SMTP receiver. Outbound mail goes throug
 
 ## Quick start
 
-You need **Docker with Compose 2.24+**. The all-in-one image includes the web app, API and SMTP receiver, with builds for **AMD64 and ARM64**.
+You need **Docker with Compose 2.24+**. The unified `ghcr.io/ginpika/hostid` image includes the web app, API and SMTP receiver, with builds for **AMD64 and ARM64**.
 
 ```sh
 mkdir hostid
 cd hostid
-curl -fsSL https://raw.githubusercontent.com/ginpika/hostid/refs/heads/main/docs/docker-compose.full.yaml -o docker-compose.full.yaml
-docker compose -f docker-compose.full.yaml up -d --wait
+curl -fsSL https://raw.githubusercontent.com/ginpika/hostid/refs/heads/main/docs/docker-compose.yaml -o docker-compose.yaml
+docker compose up -d --wait
 ```
 
 Open **[http://localhost:3000](http://localhost:3000)**, or replace `localhost` with your server address. The first visit opens `/setup`:
@@ -88,7 +88,7 @@ There is no environment file to prepare and no default administrator password; m
 
 The default host ports are **3000 for HTTP** and **25 for incoming SMTP**. Set `FRONTEND_PORT` or `SMTP_PORT` in a Compose `.env` file to change them. For public access, put HTTP behind an HTTPS reverse proxy and use that public URL in setup.
 
-Prefer separate frontend and backend containers, or a source build? See the [Docker deployment guide](./docs/docker.md) and [two-container Compose file](./docs/docker-compose.yaml).
+Want to build from source, customize ports, or migrate from an older Compose layout? See the [Docker deployment guide](./docs/docker.md).
 
 ### DNS and inbound mail
 
@@ -131,7 +131,7 @@ if (!session.authenticated) {
 
 Production SSO should use HTTPS and secure cookies. The session check above is for browser navigation; your app's backend still needs to validate authentication before serving protected data.
 
-For OAuth clients, create an app in the admin interface and register its callback URLs. The all-in-one deployment serves authorization-server metadata at `/.well-known/oauth-authorization-server`; with separate containers, forward this path to the backend. HostID implements OAuth 2.0; it does not currently issue OpenID Connect ID tokens.
+For OAuth clients, create an app in the admin interface and register its callback URLs. HostID serves authorization-server metadata at `/.well-known/oauth-authorization-server`. HostID implements OAuth 2.0; it does not currently issue OpenID Connect ID tokens.
 
 Start with the [OAuth 2.0 guide](./docs/oauth.md) for client apps, or [shared-session SSO](./docs/sso.md) for trusted services under the same parent domain. Server-side SSO examples: [Node.js](./docs/sso-integration-nodejs.md) · [Go](./docs/sso-integration-go.md) · [Java](./docs/sso-integration-java.md) · [Rust](./docs/sso-integration-rust.md).
 
@@ -142,8 +142,8 @@ Start with the [OAuth 2.0 guide](./docs/oauth.md) for client apps, or [shared-se
 To update, back up first, then run in your deployment directory:
 
 ```sh
-docker compose -f docker-compose.full.yaml pull
-docker compose -f docker-compose.full.yaml up -d --wait
+docker compose pull
+docker compose up -d --wait
 ```
 
 Keep the same Compose project and volume names. **Do not use `docker compose down -v` to upgrade** — it deletes the data volumes. To pin a release to a published commit, set `IMAGE_TAG=sha-<full-commit-sha>` in the Compose `.env` file.
@@ -154,7 +154,7 @@ Keep the same Compose project and volume names. **Do not use `docker compose dow
 Replace `your_username` with the administrator's username:
 
 ```sh
-docker compose -f docker-compose.full.yaml exec hostid-full node reset-admin.cjs your_username
+docker compose exec hostid node reset-admin.cjs your_username
 ```
 
 The new password is printed once in the terminal.

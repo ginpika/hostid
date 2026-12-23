@@ -64,13 +64,11 @@ Avoid copying a generic `v=spf1 mx -all` policy unless it accurately describes y
 
 ## Find a delivery problem
 
-For the all-in-one deployment:
+Check container logs:
 
 ```sh
-docker compose -f docker-compose.full.yaml logs --tail=100 hostid-full
+docker compose logs --tail=100 hostid
 ```
-
-For separate containers, use `docker compose logs --tail=100 backend` instead.
 
 | Symptom | Check first |
 | --- | --- |

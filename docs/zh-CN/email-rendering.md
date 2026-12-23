@@ -39,7 +39,7 @@ HTML iframe 允许 `allow-same-origin`、`allow-popups` 和 `allow-popups-to-esc
 - 相对资源 URL 缺少发送者网站原本的 base 上下文，不保证能够正确定位。
 - 保留发送者布局和配色，HTML 邮件不会为深色模式自动重新配色。
 - 浏览器可能直接请求远程图片；渲染器没有图片代理或加载前审批控件。
-- 浏览器策略、部署时的响应头、网络可用性及发送者 CSS 仍可能影响结果。API/全量镜像的响应策略见 [security.ts](../../backend/src/middleware/security.ts)，分离部署的前端还有自身的服务器配置。
+- 浏览器策略、部署时的响应头、网络可用性及发送者 CSS 仍可能影响结果。服务端响应策略见 [security.ts](../../backend/src/middleware/security.ts)，入口反向代理也可能附加额外响应头。
 
 ### EML 在此处并非完整备份格式
 

@@ -35,7 +35,7 @@ jobs:
       - name: Validate workflows
         uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
       - name: Check shell scripts
-        run: shellcheck -s sh scripts/smoke-containers.sh scripts/smoke-full.sh frontend/docker-entrypoint.sh backend/docker-entrypoint.sh
+        run: shellcheck -s sh scripts/smoke.sh backend/docker-entrypoint.sh
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
@@ -69,9 +69,7 @@ jobs:
       matrix:
         arch: [amd64, arm64]
     env:
-      FRONTEND_IMAGE: ghcr.io/${{ needs.verify.outputs.repository }}-frontend
-      BACKEND_IMAGE: ghcr.io/${{ needs.verify.outputs.repository }}-backend
-      FULL_IMAGE: ghcr.io/${{ needs.verify.outputs.repository }}-full
+      IMAGE: ghcr.io/${{ needs.verify.outputs.repository }}
       CANDIDATE: ${{ needs.verify.outputs.candidate }}-${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,54 +80,23 @@ jobs:
         with:
           platforms: arm64
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Build frontend
+      - name: Build image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          file: frontend/Dockerfile
+          file: Dockerfile
           platforms: linux/${{ matrix.arch }}
           load: true
           provenance: false
-          tags: hostid-frontend:smoke
+          tags: hostid:smoke
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha,scope=frontend-${{ matrix.arch }}
-          cache-to: type=gha,scope=frontend-${{ matrix.arch }},mode=max
-      - name: Build backend
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: backend
-          file: backend/Dockerfile
-          platforms: linux/${{ matrix.arch }}
-          load: true
-          provenance: false
-          tags: hostid-backend:smoke
-          labels: |
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha,scope=backend-${{ matrix.arch }}
-          cache-to: type=gha,scope=backend-${{ matrix.arch }},mode=max
-      - name: Verify container startup, proxy, SMTP, and persistence
+          cache-from: type=gha,scope=hostid-${{ matrix.arch }}
+          cache-to: type=gha,scope=hostid-${{ matrix.arch }},mode=max
+      - name: Verify image startup, SMTP, SPA, configuration, and persistence
         timeout-minutes: 10
-        run: bash scripts/smoke-containers.sh hostid-frontend:smoke hostid-backend:smoke linux/${{ matrix.arch }}
-      - name: Build full image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: Dockerfile.full
-          platforms: linux/${{ matrix.arch }}
-          load: true
-          provenance: false
-          tags: hostid-full:smoke
-          labels: |
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha,scope=full-${{ matrix.arch }}
-          cache-to: type=gha,scope=full-${{ matrix.arch }},mode=max
-      - name: Verify full image startup, SMTP, SPA, configuration, and persistence
-        timeout-minutes: 10
-        run: sh scripts/smoke-full.sh hostid-full:smoke linux/${{ matrix.arch }}
+        run: sh scripts/smoke.sh hostid:smoke linux/${{ matrix.arch }}
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -137,15 +104,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Push tested candidates
+      - name: Push tested candidate
         if: github.event_name != 'pull_request'
         run: |
-          docker tag hostid-frontend:smoke "$FRONTEND_IMAGE:$CANDIDATE"
-          docker tag hostid-backend:smoke "$BACKEND_IMAGE:$CANDIDATE"
-          docker tag hostid-full:smoke "$FULL_IMAGE:$CANDIDATE"
-          docker push "$FRONTEND_IMAGE:$CANDIDATE"
-          docker push "$BACKEND_IMAGE:$CANDIDATE"
-          docker push "$FULL_IMAGE:$CANDIDATE"
+          docker tag hostid:smoke "$IMAGE:$CANDIDATE"
+          docker push "$IMAGE:$CANDIDATE"
 
   publish:
     if: github.event_name != 'pull_request'
@@ -160,9 +123,7 @@ jobs:
       group: hostid-ghcr-publish
       cancel-in-progress: false
     env:
-      FRONTEND_IMAGE: ghcr.io/${{ needs.verify.outputs.repository }}-frontend
-      BACKEND_IMAGE: ghcr.io/${{ needs.verify.outputs.repository }}-backend
-      FULL_IMAGE: ghcr.io/${{ needs.verify.outputs.repository }}-full
+      IMAGE: ghcr.io/${{ needs.verify.outputs.repository }}
       CANDIDATE: ${{ needs.verify.outputs.candidate }}
     steps:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -182,11 +143,11 @@ jobs:
             if [[ "$head" == "$GITHUB_SHA" ]]; then current=true; fi
           fi
           echo "current=$current" >> "$GITHUB_OUTPUT"
-      - name: Frontend release tags
-        id: frontend
+      - name: Image release tags
+        id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ${{ env.FRONTEND_IMAGE }}
+          images: ${{ env.IMAGE }}
           flavor: latest=false
           tags: |
             type=sha,format=long
@@ -195,58 +156,22 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ steps.fresh.outputs.current == 'true' && github.ref_name == github.event.repository.default_branch }}
-      - name: Backend release tags
-        id: backend
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: ${{ env.BACKEND_IMAGE }}
-          flavor: latest=false
-          tags: |
-            type=sha,format=long
-            type=ref,event=branch,enable=${{ steps.fresh.outputs.current == 'true' }}
-            type=ref,event=tag
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ steps.fresh.outputs.current == 'true' && github.ref_name == github.event.repository.default_branch }}
-      - name: Full image release tags
-        id: full
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: ${{ env.FULL_IMAGE }}
-          flavor: latest=false
-          tags: |
-            type=sha,format=long
-            type=ref,event=branch,enable=${{ steps.fresh.outputs.current == 'true' }}
-            type=ref,event=tag
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ steps.fresh.outputs.current == 'true' && github.ref_name == github.event.repository.default_branch }}
-      - name: Assemble all revisions before updating release aliases
+      - name: Assemble revision before updating release aliases
         run: |
-          for image in "$FRONTEND_IMAGE" "$BACKEND_IMAGE" "$FULL_IMAGE"; do
-            docker buildx imagetools create --tag "$image:sha-$GITHUB_SHA" \
-              "$image:$CANDIDATE-amd64" "$image:$CANDIDATE-arm64"
-          done
-      - name: Promote tested revisions
+          docker buildx imagetools create --tag "$IMAGE:sha-$GITHUB_SHA" \
+            "$IMAGE:$CANDIDATE-amd64" "$IMAGE:$CANDIDATE-arm64"
+      - name: Promote tested revision
         env:
-          FRONTEND_TAGS: ${{ steps.frontend.outputs.tags }}
-          BACKEND_TAGS: ${{ steps.backend.outputs.tags }}
-          FULL_TAGS: ${{ steps.full.outputs.tags }}
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
         shell: bash
         run: |
-          promote() {
-            local image="$1" tags="$2" tag
-            local -a args=()
-            while IFS= read -r tag; do
-              if [[ -n "$tag" && "$tag" != "$image:sha-$GITHUB_SHA" ]]; then
-                args+=(--tag "$tag")
-              fi
-            done <<< "$tags"
-            if (( ${#args[@]} )); then
-              docker buildx imagetools create "${args[@]}" "$image:sha-$GITHUB_SHA"
+          args=()
+          while IFS= read -r tag; do
+            if [[ -n "$tag" && "$tag" != "$IMAGE:sha-$GITHUB_SHA" ]]; then
+              args+=(--tag "$tag")
             fi
-          }
-          promote "$FRONTEND_IMAGE" "$FRONTEND_TAGS"
-          promote "$BACKEND_IMAGE" "$BACKEND_TAGS"
-          promote "$FULL_IMAGE" "$FULL_TAGS"
-          echo "Both architectures passed container checks. Deploy the frontend/backend pair or hostid-full with IMAGE_TAG=sha-$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$IMAGE_TAGS"
+          if (( ${#args[@]} )); then
+            docker buildx imagetools create "${args[@]}" "$IMAGE:sha-$GITHUB_SHA"
+          fi
+          echo "Both architectures passed container checks. Deploy $IMAGE with IMAGE_TAG=sha-$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
